@@ -13,7 +13,7 @@ from a2a.utils import (
     new_task,
 )
 
-from agent import Agent
+from agent import Agent, PseudoPurpleAgent
 
 
 TERMINAL_STATES = {
@@ -25,7 +25,9 @@ TERMINAL_STATES = {
 
 
 class Executor(AgentExecutor):
-    def __init__(self):
+    def __init__(self, mode: str = "fixed"):
+        self.mode = mode
+        self.solver = PseudoPurpleAgent(mode=mode)
         self.agents: dict[str, Agent] = {} # context_id to agent instance
 
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
@@ -44,7 +46,7 @@ class Executor(AgentExecutor):
         context_id = task.context_id
         agent = self.agents.get(context_id)
         if not agent:
-            agent = Agent()
+            agent = Agent(solver=self.solver)
             self.agents[context_id] = agent
 
         updater = TaskUpdater(event_queue, task.id, context_id)
